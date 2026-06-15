@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Interview Trainer Bot</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='style.css') }}">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="bg-animation"></div>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>🤖 AI Interview Trainer</h1>
+
+        <p>
+            Practice interviews, improve answers,
+            and get AI-powered feedback.
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <label>Job Role</label>
+
+        <select id="role">
+
+            <option>Software Engineer</option>
+            <option>Frontend Developer</option>
+            <option>Backend Developer</option>
+            <option>Full Stack Developer</option>
+            <option>Data Scientist</option>
+            <option>AI Engineer</option>
+            <option>Cloud Engineer</option>
+
+        </select>
+
+        <label>Difficulty</label>
+
+        <select id="difficulty">
+
+            <option>Beginner</option>
+            <option>Intermediate</option>
+            <option>Advanced</option>
+
+        </select>
+
+        <button onclick="generateQuestion()">
+            Generate Question
+        </button>
+
+    </div>
+
+    <div class="question-card">
+
+        <h2>Interview Question</h2>
+
+        <div id="question">
+            Click Generate Question...
+        </div>
+
+    </div>
+
+    <div class="answer-card">
+
+        <h2>Your Answer</h2>
+
+        <textarea
+        id="answer"
+        placeholder="Type your answer here..."></textarea>
+
+        <button onclick="analyzeAnswer()">
+            Analyze My Answer
+        </button>
+
+    </div>
+
+    <div class="feedback-card">
+
+        <h2>AI Feedback</h2>
+
+        <div id="feedback">
+
+            Waiting for analysis...
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let currentQuestion = "";
+
+async function generateQuestion() {
+
+    const role =
+    document.getElementById("role").value;
+
+    const difficulty =
+    document.getElementById("difficulty").value;
+
+    document.getElementById("question").innerHTML =
+    "Generating Question...";
+
+    const response =
+    await fetch("/generate_question", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type":"application/json"
+        },
+
+        body: JSON.stringify({
+            role,
+            difficulty
+        })
+
+    });
+
+    const data = await response.json();
+
+    currentQuestion = data.question;
+
+    document.getElementById("question").innerHTML =
+    data.question;
+}
+
+async function analyzeAnswer() {
+
+    const role =
+    document.getElementById("role").value;
+
+    const answer =
+    document.getElementById("answer").value;
+
+    if(answer.trim() === ""){
+
+        alert("Please enter your answer");
+        return;
+    }
+
+    document.getElementById("feedback").innerHTML =
+    "Analyzing...";
+
+    const response =
+    await fetch("/analyze_answer", {
+
+        method: "POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body: JSON.stringify({
+
+            role,
+            question: currentQuestion,
+            answer
+
+        })
+
+    });
+
+    const data = await response.json();
+
+    document.getElementById("feedback").innerHTML =
+    data.feedback.replace(/\n/g,"<br>");
+}
+
+</script>
+
+</body>
+</html>
